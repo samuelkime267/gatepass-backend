@@ -1,0 +1,251 @@
+// use prisma-8
+
+enum Role {
+  USER
+  ORGANIZER
+  ADMIN
+  STAFF
+}
+
+enum OrganizerStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+enum EventStaffRole {
+  SCANNER
+  EVENT_MANAGER
+}
+
+enum EventStaffInviteStatus {
+  INVITED
+  ACCEPTED
+  DECLINED
+  REMOVED
+}
+
+enum OrderStatus {
+  PENDING
+  FAILED
+  PAID
+  CANCELED
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELED
+  REFUNDED
+  VOIDED
+}
+
+enum ScanResult {
+  ALLOWED
+  ALREADY_USED
+  INVALID
+  WRONG_EVENT
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+}
+
+model User {
+  id                   Int                @id @default(autoincrement())
+  email                String             @unique
+  name                 String?
+  passwordHash         String?
+  googleId             String?            @unique
+  provider             String?
+  role                 Role               @default(USER)
+  resetPasswordToken   String?
+  resetPasswordExpires DateTime?
+  deletedAt            DateTime?
+  createdAt            DateTime           @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
+
+  organizer            Organizer?
+  eventStaff           EventStaff[]
+  scans                Scan[]
+  auditLogs            AuditLog[]         @relation("AuditActor")
+}
+
+model Organizer {
+  id                     Int              @id @default(autoincrement())
+  userId                 Int              @unique
+  user                   User             @relation(fields: [userId], references: [id])
+  status                 OrganizerStatus  @default(PENDING)
+  bankName               String?
+  bankCode               String?
+  accountNumber          String?
+  accountName            String?
+  paystackRecipientCode  String?
+  paystackSubaccountCode String?
+  deletedAt              DateTime?
+  createdAt              DateTime         @default(now()) @onCreate(now())
+  updatedAt              temporal.UpdatedAt
+
+  events                 Event[]
+}
+
+model Event {
+  id            Int         @id @default(autoincrement())
+  organizerId   Int
+  organizer     Organizer   @relation(fields: [organizerId], references: [id])
+  name          String
+  description   String?
+  venue         String?
+  state         String
+  country       String      @default("NG")
+  startTime     DateTime
+  endTime       DateTime
+  salesCutoffAt DateTime
+  isHighDemand  Boolean     @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime    @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  ticketTypes   TicketType[]
+  eventStaff    EventStaff[]
+  orders        Order[]
+  payouts       Payout[]
+}
+
+model TicketType {
+  id             Int      @id @default(autoincrement())
+  eventId        Int
+  event          Event    @relation(fields: [eventId], references: [id])
+  name           String
+  description    String?
+  price          Int
+  currency       String   @default("NGN")
+  quantity       Int
+  available      Int
+  ticketsPerUnit Int      @default(1)
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  orderItems     OrderItem[]
+  tickets        Ticket[]
+}
+
+model Order {
+  id                Int         @id @default(autoincrement())
+  eventId           Int
+  event             Event       @relation(fields: [eventId], references: [id])
+  buyerName         String
+  buyerEmail        String
+  buyerPhone        String
+  status            OrderStatus @default(PENDING)
+  expiresAt         DateTime
+  subtotalAmount    Int
+  processingFee     Int         @default(0)
+  platformFee       Int         @default(0)
+  totalAmount       Int
+  currency          String      @default("NGN")
+  paymentReference  String      @unique
+  emailOtpVerified  Boolean     @default(false)
+  createdAt         DateTime    @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  items             OrderItem[]
+  tickets           Ticket[]
+  refunds           Refund[]
+}
+
+model OrderItem {
+  id             Int        @id @default(autoincrement())
+  orderId        Int
+  order          Order      @relation(fields: [orderId], references: [id])
+  ticketTypeId   Int
+  ticketType     TicketType @relation(fields: [ticketTypeId], references: [id])
+  units          Int
+  unitPrice      Int
+  ticketsPerUnit Int
+  createdAt      DateTime   @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+model Ticket {
+  id           Int          @id @default(autoincrement())
+  orderId      Int
+  order        Order        @relation(fields: [orderId], references: [id])
+  ticketTypeId Int
+  ticketType   TicketType   @relation(fields: [ticketTypeId], references: [id])
+  status       TicketStatus @default(VALID)
+  qrCodeData   String?
+  createdAt    DateTime     @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  scans        Scan[]
+}
+
+model Scan {
+  id         Int        @id @default(autoincrement())
+  scanId     String     @unique
+  ticketId   Int
+  ticket     Ticket     @relation(fields: [ticketId], references: [id])
+  userId     Int
+  user       User       @relation(fields: [userId], references: [id])
+  deviceId   String
+  result     ScanResult
+  scannedAt  DateTime   @default(now()) @onCreate(now())
+}
+
+model EventStaff {
+  id           Int                    @id @default(autoincrement())
+  eventId      Int
+  event        Event                  @relation(fields: [eventId], references: [id])
+  userId       Int
+  user         User                   @relation(fields: [userId], references: [id])
+  role         EventStaffRole
+  inviteStatus EventStaffInviteStatus @default(INVITED)
+  createdAt    DateTime               @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Refund {
+  id                Int          @id @default(autoincrement())
+  orderId           Int
+  order             Order        @relation(fields: [orderId], references: [id])
+  amount            Int
+  status            RefundStatus @default(PENDING)
+  paystackReference String?
+  createdAt         DateTime     @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+}
+
+model Payout {
+  id                Int          @id @default(autoincrement())
+  eventId           Int
+  event             Event        @relation(fields: [eventId], references: [id])
+  amountDue         Int
+  platformFee       Int          @default(0)
+  netAmount         Int
+  status            PayoutStatus @default(PENDING)
+  transferReference String?
+  createdAt         DateTime     @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int?
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id])
+  action    String
+  target    String
+  metadata  String?
+  createdAt DateTime @default(now()) @onCreate(now())
+}
