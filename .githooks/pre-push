@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+echo "Running pre-push checks..."
+npm run format:check
+npm run lint
+npx tsc --noEmit -p tsconfig.json
+
+echo "Pre-push checks passed."

@@ -6,6 +6,7 @@
   "author": "",
   "main": "src/app.ts",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
     "test:coverage": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --coverage",
     "dev": "tsx watch src/server.ts",
