@@ -3,8 +3,8 @@ import { env } from "@/config";
 
 const hashOptions = {
   type: argon2.argon2id,
-  secret: env.HASH_SECRET,
-} as any;
+  secret: Buffer.from(env.HASH_SECRET),
+};
 
 export async function hashPassword(password: string): Promise<string> {
   return (argon2.hash as any)(password, hashOptions);
