@@ -1,6 +1,0 @@
-dist
-node_modules
-coverage
-src/prisma/contract.json
-src/prisma/contract.d.ts
-package-lock.json
