@@ -1985,6 +1985,23 @@
                   "kind": "scalar"
                 }
               },
+              "emailVerificationOtpExpires": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "emailVerificationOtpHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "googleId": {
                 "nullable": true,
                 "type": {
@@ -1996,6 +2013,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "isEmailVerified": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -2020,6 +2044,13 @@
                   "kind": "scalar"
                 }
               },
+              "refreshTokenHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "resetPasswordExpires": {
                 "nullable": true,
                 "type": {
@@ -2030,7 +2061,7 @@
                   }
                 }
               },
-              "resetPasswordToken": {
+              "resetPasswordTokenHash": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2135,11 +2166,20 @@
                 "email": {
                   "column": "email"
                 },
+                "emailVerificationOtpExpires": {
+                  "column": "emailVerificationOtpExpires"
+                },
+                "emailVerificationOtpHash": {
+                  "column": "emailVerificationOtpHash"
+                },
                 "googleId": {
                   "column": "googleId"
                 },
                 "id": {
                   "column": "id"
+                },
+                "isEmailVerified": {
+                  "column": "isEmailVerified"
                 },
                 "name": {
                   "column": "name"
@@ -2150,11 +2190,14 @@
                 "provider": {
                   "column": "provider"
                 },
+                "refreshTokenHash": {
+                  "column": "refreshTokenHash"
+                },
                 "resetPasswordExpires": {
                   "column": "resetPasswordExpires"
                 },
-                "resetPasswordToken": {
-                  "column": "resetPasswordToken"
+                "resetPasswordTokenHash": {
+                  "column": "resetPasswordTokenHash"
                 },
                 "role": {
                   "column": "role"
@@ -3636,6 +3679,19 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "emailVerificationOtpExpires": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "emailVerificationOtpHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "googleId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3647,6 +3703,15 @@
                   "default": {
                     "expression": "autoincrement()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "isEmailVerified": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -3665,6 +3730,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "refreshTokenHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "resetPasswordExpires": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -3673,7 +3743,7 @@
                     "precision": 3
                   }
                 },
-                "resetPasswordToken": {
+                "resetPasswordTokenHash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -3809,7 +3879,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a018eacf61d165afb0869eb84ea50b3a3b395fee0fd0c0e80fcf68ac59d0f993"
+    "storageHash": "1f3e141fb836dc1bdbae55fb1d6eb69d2be6864b4b3bef7fb0aafc944457f4db"
   },
   "execution": {
     "executionHash": "c703f1ecafae9aaac053468089a651c1ea907105364c03677615936f9ce94692",

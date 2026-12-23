@@ -9,17 +9,74 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gatepass_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d gatepass_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gatepass_test?schema=public
+      PORT: 2607
+      FRONTEND_URL: http://localhost:3000
+      JWT_SECRET: ci-jwt-secret
+      HASH_SECRET: ci-hash-secret
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      GOOGLE_CLIENT_LOGIN: ci-google-client
+      GOOGLE_CLIENT_SECRET: ci-google-secret
+      SMTP_HOST: smtp.example.com
+      SMTP_PORT: 587
+      SMTP_USER: ci@example.com
+      SMTP_PASS: ci-smtp-pass
+      NODE_ENV: test
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-      - run: npx tsc --noEmit
+      - name: Format check
+        run: npm run format:check
 
-      - run: npm run build
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check (src + tests)
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Security audit (prod, high+)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Initialize test database
+        run: npm run db:init
+
+      - name: Run tests (coverage)
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build

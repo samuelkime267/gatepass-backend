@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a018eacf61d165afb0869eb84ea50b3a3b395fee0fd0c0e80fcf68ac59d0f993'>;
+  StorageHashBase<'1f3e141fb836dc1bdbae55fb1d6eb69d2be6864b4b3bef7fb0aafc944457f4db'>;
 export type ExecutionHash =
   ExecutionHashBase<'c703f1ecafae9aaac053468089a651c1ea907105364c03677615936f9ce94692'>;
 export type ProfileHash =
@@ -584,13 +584,17 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     deletedAt: FieldOutputTypes['public']['User']['deletedAt'];
     email: FieldOutputTypes['public']['User']['email'];
+    emailVerificationOtpExpires: FieldOutputTypes['public']['User']['emailVerificationOtpExpires'];
+    emailVerificationOtpHash: FieldOutputTypes['public']['User']['emailVerificationOtpHash'];
     googleId: FieldOutputTypes['public']['User']['googleId'];
     id: FieldOutputTypes['public']['User']['id'];
+    isEmailVerified: FieldOutputTypes['public']['User']['isEmailVerified'];
     name: FieldOutputTypes['public']['User']['name'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     provider: FieldOutputTypes['public']['User']['provider'];
+    refreshTokenHash: FieldOutputTypes['public']['User']['refreshTokenHash'];
     resetPasswordExpires: FieldOutputTypes['public']['User']['resetPasswordExpires'];
-    resetPasswordToken: FieldOutputTypes['public']['User']['resetPasswordToken'];
+    resetPasswordTokenHash: FieldOutputTypes['public']['User']['resetPasswordTokenHash'];
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     auditLogs: public_AuditLog[];
@@ -1804,6 +1808,19 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly emailVerificationOtpExpires: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly emailVerificationOtpHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly googleId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1817,6 +1834,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly isEmailVerified: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                   readonly many: false;
                 };
@@ -1838,6 +1865,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly refreshTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly resetPasswordExpires: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1845,7 +1878,7 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly resetPasswordToken: {
+                readonly resetPasswordTokenHash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -3022,6 +3055,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly emailVerificationOtpExpires: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly emailVerificationOtpHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly googleId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3029,6 +3074,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isEmailVerified: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly name: {
                 readonly nullable: true;
@@ -3042,6 +3091,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly refreshTokenHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly resetPasswordExpires: {
                 readonly nullable: true;
                 readonly type: {
@@ -3050,7 +3103,7 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly resetPasswordToken: {
+              readonly resetPasswordTokenHash: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -3118,13 +3171,19 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly deletedAt: { readonly column: 'deletedAt' };
                 readonly email: { readonly column: 'email' };
+                readonly emailVerificationOtpExpires: {
+                  readonly column: 'emailVerificationOtpExpires';
+                };
+                readonly emailVerificationOtpHash: { readonly column: 'emailVerificationOtpHash' };
                 readonly googleId: { readonly column: 'googleId' };
                 readonly id: { readonly column: 'id' };
+                readonly isEmailVerified: { readonly column: 'isEmailVerified' };
                 readonly name: { readonly column: 'name' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly provider: { readonly column: 'provider' };
+                readonly refreshTokenHash: { readonly column: 'refreshTokenHash' };
                 readonly resetPasswordExpires: { readonly column: 'resetPasswordExpires' };
-                readonly resetPasswordToken: { readonly column: 'resetPasswordToken' };
+                readonly resetPasswordTokenHash: { readonly column: 'resetPasswordTokenHash' };
                 readonly role: { readonly column: 'role' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };

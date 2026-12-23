@@ -1,0 +1,32 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "files": {
+    "includes": [
+      "src/**",
+      "tests/**",
+      "*.mjs",
+      "*.ts",
+      "*.json",
+      "!src/prisma/contract.json",
+      "!src/prisma/contract.d.ts",
+      "!dist/**",
+      "!coverage/**",
+      "!package-lock.json"
+    ]
+  },
+  "vcs": {
+    "enabled": false
+  }
+}

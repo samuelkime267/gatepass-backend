@@ -1,4 +1,4 @@
-import { db } from "../prisma/db";
+import { db } from "@/prisma/db";
 
 const globalForPrisma = globalThis as unknown as { prisma?: typeof db };
 

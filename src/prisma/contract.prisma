@@ -62,23 +62,27 @@ enum PayoutStatus {
 }
 
 model User {
-  id                   Int                @id @default(autoincrement())
-  email                String             @unique
-  name                 String?
-  passwordHash         String?
-  googleId             String?            @unique
-  provider             String?
-  role                 Role               @default(USER)
-  resetPasswordToken   String?
-  resetPasswordExpires DateTime?
-  deletedAt            DateTime?
-  createdAt            DateTime           @default(now()) @onCreate(now())
-  updatedAt            temporal.UpdatedAt
+  id                          Int                @id @default(autoincrement())
+  email                       String             @unique
+  name                        String?
+  passwordHash                String?
+  googleId                    String?            @unique
+  provider                    String?
+  role                        Role               @default(USER)
+  isEmailVerified             Boolean            @default(false)
+  emailVerificationOtpHash    String?
+  emailVerificationOtpExpires DateTime?
+  resetPasswordTokenHash      String?
+  resetPasswordExpires        DateTime?
+  refreshTokenHash            String?
+  deletedAt                   DateTime?
+  createdAt                   DateTime           @default(now()) @onCreate(now())
+  updatedAt                   temporal.UpdatedAt
 
-  organizer            Organizer?
-  eventStaff           EventStaff[]
-  scans                Scan[]
-  auditLogs            AuditLog[]         @relation("AuditActor")
+  organizer                   Organizer?
+  eventStaff                  EventStaff[]
+  scans                       Scan[]
+  auditLogs                   AuditLog[]         @relation("AuditActor")
 }
 
 model Organizer {
