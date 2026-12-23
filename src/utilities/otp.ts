@@ -1,4 +1,4 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
 
 export function generateOtp(length = 6): string {
   const max = 10 ** length;

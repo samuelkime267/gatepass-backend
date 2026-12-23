@@ -1,7 +1,8 @@
 import type { Response } from "express";
+import { env } from "@/config";
 
 function cookieOptions() {
-  const isProd = process.env.NODE_ENV === "production";
+  const isProd = env.NODE_ENV === "production";
   return {
     httpOnly: true,
     secure: isProd,

@@ -1,11 +1,18 @@
 import type { Request, Response, NextFunction } from "express";
 import { logger } from "@/utilities/logger";
 
-export function errorHandler(err: any, req: Request, res: Response, _next: NextFunction) {
-  const statusCode = err?.statusCode || err?.status || 500;
+type ErrorWithStatus = {
+  statusCode?: number;
+  status?: number;
+  message?: string;
+};
+
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
+  const error = (err ?? {}) as ErrorWithStatus;
+  const statusCode = error.statusCode || error.status || 500;
   const message =
-    typeof err?.message === "string" && err.message.trim().length > 0
-      ? err.message
+    typeof error.message === "string" && error.message.trim().length > 0
+      ? error.message
       : "Internal Server Error";
 
   logger.error(

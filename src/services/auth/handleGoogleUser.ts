@@ -17,7 +17,7 @@ export async function handleGoogleUser(profile: {
   const existing = await findUserByEmail(email);
   let user = existing;
 
-  if (user && user.deletedAt) {
+  if (user?.deletedAt) {
     throw makeHttpError("Account is disabled", 403);
   }
 

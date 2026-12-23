@@ -2,6 +2,7 @@ import "dotenv/config";
 import { z } from "zod";
 
 const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(2607),
   DATABASE_URL: z.string().min(1),
   FRONTEND_URL: z.string().min(1).default("http://localhost:3000"),
@@ -15,6 +16,10 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive(),
   SMTP_USER: z.string().min(1),
   SMTP_PASS: z.string().min(1),
+  LOG_LEVEL: z.string().default("info"),
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PASSWORD: z.string().min(8).optional(),
+  ADMIN_NAME: z.string().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
