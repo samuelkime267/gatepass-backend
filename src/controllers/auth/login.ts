@@ -23,6 +23,6 @@ export async function login(req: Request, res: Response) {
   return res.status(200).json({
     status: "success",
     message: "Login successful",
-    data: { user: result.user, accessToken: result.accessToken, refreshToken: result.refreshToken },
+    data: { user: result.user, accessToken: result.accessToken },
   });
 }

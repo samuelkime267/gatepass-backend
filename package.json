@@ -27,6 +27,7 @@
     "@prisma/orm-postgres": "^8.0.0-rc.28",
     "@prisma/orm-target-postgres": "^8.0.0-rc.28",
     "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@scalar/express-api-reference": "^0.10.51",
     "@types/pg": "^8.23.1",
     "argon2": "^0.45.3",
     "bullmq": "^6.7.15",

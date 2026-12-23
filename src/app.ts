@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import { env } from "@/config/index";
 import { authRoutes } from "@/routes/auth.routes";
+import { docsRoutes } from "@/routes/docs.routes";
 import { errorHandler } from "@/middleware/errorHandler";
 import { passport } from "@/config/passport";
 import { globalRateLimiter } from "@/middleware/rateLimit";
@@ -32,6 +33,7 @@ app.get("/health", (_req: Request, res: Response) => {
   });
 });
 
+app.use("/docs", docsRoutes);
 app.use("/auth", authRoutes);
 
 app.use(errorHandler);

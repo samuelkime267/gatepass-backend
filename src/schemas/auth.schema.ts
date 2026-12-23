@@ -19,9 +19,7 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-export const refreshTokenSchema = z.object({
-  refreshToken: z.string().min(1).optional(),
-});
+export const refreshTokenSchema = z.object({});
 
 export const verifyEmailSchema = z.object({
   email: z

@@ -23,6 +23,5 @@ export async function googleCallback(req: Request, res: Response) {
 
   const redirectUrl = new URL("/auth/callback", env.FRONTEND_URL);
   redirectUrl.searchParams.set("accessToken", result.accessToken);
-  redirectUrl.searchParams.set("refreshToken", result.refreshToken);
   return res.redirect(redirectUrl.toString());
 }

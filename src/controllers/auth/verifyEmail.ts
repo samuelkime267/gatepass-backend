@@ -15,6 +15,6 @@ export async function verifyEmail(req: Request, res: Response) {
   return res.status(200).json({
     status: "success",
     message: result.message,
-    data: { user: result.user, accessToken: result.accessToken, refreshToken: result.refreshToken },
+    data: { user: result.user, accessToken: result.accessToken },
   });
 }
