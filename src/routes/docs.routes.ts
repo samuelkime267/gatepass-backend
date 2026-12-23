@@ -153,7 +153,9 @@ const openApiSpec = {
         summary: "Register",
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterRequest" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/RegisterRequest" } },
+          },
         },
         responses: {
           "201": jsonResponse("Registration successful. OTP sent to email.", {
@@ -170,7 +172,9 @@ const openApiSpec = {
         summary: "Login",
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/LoginRequest" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/LoginRequest" } },
+          },
         },
         responses: {
           "200": jsonResponse("Login successful", authDataSchema),
@@ -202,7 +206,9 @@ const openApiSpec = {
         summary: "Verify email OTP",
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/VerifyEmailRequest" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/VerifyEmailRequest" } },
+          },
         },
         responses: {
           "200": jsonResponse("Email verified successfully.", authDataSchema),
@@ -215,7 +221,9 @@ const openApiSpec = {
         summary: "Resend verification OTP",
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/ResendOtpRequest" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/ResendOtpRequest" } },
+          },
         },
         responses: {
           "200": jsonResponse("If the account exists, an OTP has been sent.", messageDataSchema),
@@ -228,10 +236,15 @@ const openApiSpec = {
         summary: "Request password reset",
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/ForgotPasswordRequest" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/ForgotPasswordRequest" } },
+          },
         },
         responses: {
-          "200": jsonResponse("If the account exists, a reset link has been sent.", messageDataSchema),
+          "200": jsonResponse(
+            "If the account exists, a reset link has been sent.",
+            messageDataSchema,
+          ),
           "400": errorResponse("Validation error"),
         },
       },
@@ -241,7 +254,9 @@ const openApiSpec = {
         summary: "Reset password",
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/ResetPasswordRequest" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/ResetPasswordRequest" } },
+          },
         },
         responses: {
           "200": jsonResponse("Password reset successful. Please log in.", messageDataSchema),
@@ -250,10 +265,16 @@ const openApiSpec = {
       },
     },
     "/auth/google": {
-      get: { summary: "Start Google OAuth", responses: { "302": { description: "Redirect to Google" } } },
+      get: {
+        summary: "Start Google OAuth",
+        responses: { "302": { description: "Redirect to Google" } },
+      },
     },
     "/auth/google/callback": {
-      get: { summary: "Google OAuth callback", responses: { "302": { description: "Redirect to frontend with tokens" } } },
+      get: {
+        summary: "Google OAuth callback",
+        responses: { "302": { description: "Redirect to frontend with tokens" } },
+      },
     },
     "/auth/logout": {
       post: {
