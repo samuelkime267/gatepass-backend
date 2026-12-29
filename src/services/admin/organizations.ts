@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/services/audit";
 
-type Org = { id: number; status: "PENDING" | "APPROVED" | "REJECTED" };
+type Org = { id: number; status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" };
 type OrgModel = {
   all: () => Promise<Org[]>;
   where: (filter: Record<string, unknown>) => {
@@ -13,14 +13,16 @@ type OrgModel = {
 type Db = { orm: { public: { Organization: OrgModel } } };
 const db = prisma as unknown as Db;
 
-export async function listOrganizations(status?: "PENDING" | "APPROVED" | "REJECTED") {
+export async function listOrganizations(
+  status?: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED",
+) {
   if (status) return db.orm.public.Organization.where({ status }).all();
   return db.orm.public.Organization.all();
 }
 
 export async function updateOrganizationStatus(
   orgId: number,
-  status: "APPROVED" | "REJECTED",
+  status: "APPROVED" | "REJECTED" | "SUSPENDED",
   actorId?: number,
 ) {
   const existing = await db.orm.public.Organization.where({ id: orgId }).first();

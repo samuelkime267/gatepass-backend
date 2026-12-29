@@ -5,3 +5,5 @@ export {
   listAdminInvitesController,
   revokeAdminInviteController,
 } from "@/controllers/admin/invites";
+
+export { listAuditLogsController } from "@/controllers/admin/listAuditLogs";

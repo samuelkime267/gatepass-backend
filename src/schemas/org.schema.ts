@@ -12,7 +12,7 @@ export const orgRegisterSchema = z.object({
 });
 
 export const orgStatusSchema = z.object({
-  status: z.enum(["APPROVED", "REJECTED"]),
+  status: z.enum(["APPROVED", "REJECTED", "SUSPENDED"]),
 });
 
 export const updateStaffRoleSchema = z.object({

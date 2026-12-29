@@ -35,7 +35,7 @@ const rawDb = prisma as unknown as { $transaction: <T>(fn: (tx: any) => Promise<
 
 type PaystackEvent = {
   event?: string;
-  data?: { id?: number; reference?: string; status?: string; amount?: number };
+  data?: { id?: number; reference?: string; status?: string; amount?: number; currency?: string };
 };
 
 function err(message: string, statusCode: number) {
@@ -75,7 +75,7 @@ export async function handlePaystackWebhook(rawBody: Buffer, signature: string |
 
   try {
     if (eventType === "charge.success") {
-      await handleChargeSuccess(reference);
+      await handleChargeSuccess(reference, payload.data?.amount, payload.data?.currency);
     } else if (eventType === "charge.failed") {
       await handleChargeFailed(reference);
     } else if (eventType === "refund.processed") {
@@ -95,7 +95,7 @@ export async function handlePaystackWebhook(rawBody: Buffer, signature: string |
   }
 }
 
-async function handleChargeSuccess(reference: string | null) {
+async function handleChargeSuccess(reference: string | null, amount?: number, currency?: string) {
   if (!reference) return;
   const order = await (db.orm.public.Order.where({ paymentReference: reference }) as any).first({
     include: { items: true },
@@ -108,6 +108,22 @@ async function handleChargeSuccess(reference: string | null) {
   if (order.status === "PAID") {
     // Ensure tickets exist (idempotent) in case a previous attempt failed after payment.
     await issueTicketsForOrder(order.id);
+    return;
+  }
+
+  // Verify amount/currency before fulfilling.
+  if (typeof amount === "number" && amount !== order.totalAmount) {
+    logger.error(
+      { reference, orderId: order.id, expected: order.totalAmount, received: amount },
+      "Paystack amount mismatch",
+    );
+    return;
+  }
+  if (currency && String(currency).toUpperCase() !== String(order.currency).toUpperCase()) {
+    logger.error(
+      { reference, orderId: order.id, expected: order.currency, received: currency },
+      "Paystack currency mismatch",
+    );
     return;
   }
 

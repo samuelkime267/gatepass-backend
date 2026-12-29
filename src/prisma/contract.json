@@ -188,6 +188,10 @@
               {
                 "name": "REJECTED",
                 "value": "REJECTED"
+              },
+              {
+                "name": "SUSPENDED",
+                "value": "SUSPENDED"
               }
             ]
           },
@@ -4302,8 +4306,8 @@
             "Organization": {
               "checks": [
                 {
-                  "expression": "\"status\" IN ('PENDING', 'APPROVED', 'REJECTED')",
-                  "name": "Organization_status_check_56005a61",
+                  "expression": "\"status\" IN ('PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED')",
+                  "name": "Organization_status_check_28c2959c",
                   "prefix": "Organization_status_check"
                 }
               ],
@@ -5391,7 +5395,8 @@
               "values": [
                 "PENDING",
                 "APPROVED",
-                "REJECTED"
+                "REJECTED",
+                "SUSPENDED"
               ]
             },
             "PayoutStatus": {
@@ -5447,7 +5452,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ab2848eacc117c61381759da41e7f85d5ee3fbe7971ee3ad4832f3e224dd26a8"
+    "storageHash": "c2ba5612818358833f870d18ea4be90d0607b5fe0d76d9f93da54afa84e8e83f"
   },
   "execution": {
     "executionHash": "1e36faaecef038ae48d215d5c33bf73415cca1babacbc4122cc9edb290c49aa2",

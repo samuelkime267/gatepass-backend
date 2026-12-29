@@ -4,6 +4,7 @@ import {
   createAdminInviteController,
   listAdminInvitesController,
   listOrganizationsController,
+  listAuditLogsController,
   revokeAdminInviteController,
   updateOrganizationStatusController,
 } from "@/controllers/admin";
@@ -19,3 +20,4 @@ adminRoutes.patch("/organizations/:orgId/status", updateOrganizationStatusContro
 adminRoutes.post("/invites", createAdminInviteController);
 adminRoutes.get("/invites", listAdminInvitesController);
 adminRoutes.delete("/invites/:inviteId", revokeAdminInviteController);
+adminRoutes.get("/audit-logs", listAuditLogsController);

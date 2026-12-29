@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ab2848eacc117c61381759da41e7f85d5ee3fbe7971ee3ad4832f3e224dd26a8'>;
+  StorageHashBase<'c2ba5612818358833f870d18ea4be90d0607b5fe0d76d9f93da54afa84e8e83f'>;
 export type ExecutionHash =
   ExecutionHashBase<'1e36faaecef038ae48d215d5c33bf73415cca1babacbc4122cc9edb290c49aa2'>;
 export type ProfileHash =
@@ -307,8 +307,8 @@ type FieldTypeOverrides = {
       };
       readonly Organization: {
         readonly status: {
-          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED';
-          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED';
+          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
         };
       };
       readonly Payout: {
@@ -396,8 +396,8 @@ type ColumnTypeOverrides = {
     };
     readonly Organization: {
       readonly status: {
-        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED';
-        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED';
+        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
       };
     };
     readonly Payout: {
@@ -2607,7 +2607,7 @@ type ContractBase = Omit<
             };
             readonly OrganizationStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED'];
+              readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
             };
             readonly PayoutStatus: {
               readonly kind: 'valueSet';
@@ -4439,6 +4439,7 @@ type ContractBase = Omit<
               { readonly name: 'PENDING'; readonly value: 'PENDING' },
               { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
               { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
             ];
           };
           readonly PayoutStatus: {
@@ -4522,6 +4523,7 @@ type ContractBase = Omit<
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
             { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
             { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
           ];
           readonly PayoutStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },

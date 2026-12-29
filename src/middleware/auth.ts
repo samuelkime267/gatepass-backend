@@ -110,17 +110,22 @@ export function requireApprovedOrganization(): RequestHandler {
     }
     if (user.organizationStatus === "PENDING") {
       res.status(403).json({
-        status: "error",
-        message: "Organization approval pending",
-        data: { code: "ORG_PENDING" },
+        success: false,
+        error: { message: "Organization approval pending", details: { code: "ORG_PENDING" } },
       });
       return;
     }
     if (user.organizationStatus === "REJECTED") {
       res.status(403).json({
-        status: "error",
-        message: "Organization was rejected",
-        data: { code: "ORG_REJECTED" },
+        success: false,
+        error: { message: "Organization was rejected", details: { code: "ORG_REJECTED" } },
+      });
+      return;
+    }
+    if ((user.organizationStatus as string) === "SUSPENDED") {
+      res.status(403).json({
+        success: false,
+        error: { message: "Organization is suspended", details: { code: "ORG_SUSPENDED" } },
       });
       return;
     }

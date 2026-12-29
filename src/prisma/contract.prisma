@@ -12,6 +12,7 @@ enum OrganizationStatus {
   PENDING
   APPROVED
   REJECTED
+  SUSPENDED
 }
 
 enum InviteType {
