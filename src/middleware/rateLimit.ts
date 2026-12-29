@@ -2,11 +2,9 @@ import { rateLimit } from "express-rate-limit";
 import type { Request, Response } from "express";
 
 function rateLimitHandler(_req: Request, res: Response) {
-  res.status(429).json({
-    status: "error",
-    message: "Too many requests. Please try again later.",
-    data: null,
-  });
+  res
+    .status(429)
+    .json({ success: false, error: { message: "Too many requests. Please try again later." } });
 }
 
 // General limiter for all endpoints
@@ -26,9 +24,8 @@ export const otpCooldownLimiter = rateLimit({
   legacyHeaders: false,
   handler: (_req: Request, res: Response) => {
     res.status(429).json({
-      status: "error",
-      message: "Please wait 60 seconds before requesting a new OTP.",
-      data: null,
+      success: false,
+      error: { message: "Please wait 60 seconds before requesting a new OTP." },
     });
   },
 });
@@ -40,9 +37,8 @@ export const otpBurstLimiter = rateLimit({
   legacyHeaders: false,
   handler: (_req: Request, res: Response) => {
     res.status(429).json({
-      status: "error",
-      message: "Too many OTP attempts. Please try again after 15 minutes.",
-      data: null,
+      success: false,
+      error: { message: "Too many OTP attempts. Please try again after 15 minutes." },
     });
   },
 });
@@ -55,9 +51,8 @@ export const passwordResetCooldownLimiter = rateLimit({
   legacyHeaders: false,
   handler: (_req: Request, res: Response) => {
     res.status(429).json({
-      status: "error",
-      message: "Please wait 60 seconds before requesting another password reset.",
-      data: null,
+      success: false,
+      error: { message: "Please wait 60 seconds before requesting another password reset." },
     });
   },
 });
@@ -69,9 +64,8 @@ export const passwordResetBurstLimiter = rateLimit({
   legacyHeaders: false,
   handler: (_req: Request, res: Response) => {
     res.status(429).json({
-      status: "error",
-      message: "Too many password reset attempts. Please try again after 1 hour.",
-      data: null,
+      success: false,
+      error: { message: "Too many password reset attempts. Please try again after 1 hour." },
     });
   },
 });

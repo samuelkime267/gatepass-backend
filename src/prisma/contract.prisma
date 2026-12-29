@@ -2,15 +2,28 @@
 
 enum Role {
   USER
-  ORGANIZER
   ADMIN
-  STAFF
+  ORG_OWNER
+  ORG_MANAGER
+  GATE_STAFF
 }
 
-enum OrganizerStatus {
+enum OrganizationStatus {
   PENDING
   APPROVED
-  SUSPENDED
+  REJECTED
+}
+
+enum InviteType {
+  ADMIN
+  ORG_STAFF
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
 }
 
 enum EventStaffRole {
@@ -30,6 +43,8 @@ enum OrderStatus {
   FAILED
   PAID
   CANCELED
+  EXPIRED
+  REFUNDED_OUT_OF_STOCK
 }
 
 enum TicketStatus {
@@ -69,6 +84,8 @@ model User {
   googleId                    String?            @unique
   provider                    String?
   role                        Role               @default(USER)
+  organizationId              Int?
+  organization                Organization?      @relation("OrganizationMembers", fields: [organizationId], references: [id])
   isEmailVerified             Boolean            @default(false)
   emailVerificationOtpHash    String?
   emailVerificationOtpExpires DateTime?
@@ -79,17 +96,21 @@ model User {
   createdAt                   DateTime           @default(now()) @onCreate(now())
   updatedAt                   temporal.UpdatedAt
 
-  organizer                   Organizer?
+  ownedOrganization           Organization?      @relation("OrganizationOwner")
   eventStaff                  EventStaff[]
   scans                       Scan[]
   auditLogs                   AuditLog[]         @relation("AuditActor")
+  createdInvites              Invite[]           @relation("InviteCreator")
+  acceptedInvites             Invite[]           @relation("InviteAcceptedBy")
 }
 
-model Organizer {
-  id                     Int              @id @default(autoincrement())
-  userId                 Int              @unique
-  user                   User             @relation(fields: [userId], references: [id])
-  status                 OrganizerStatus  @default(PENDING)
+model Organization {
+  id                     Int                @id @default(autoincrement())
+  name                   String
+  email                  String?
+  ownerId                Int                @unique
+  owner                  User               @relation("OrganizationOwner", fields: [ownerId], references: [id])
+  status                 OrganizationStatus @default(PENDING)
   bankName               String?
   bankCode               String?
   accountNumber          String?
@@ -97,33 +118,58 @@ model Organizer {
   paystackRecipientCode  String?
   paystackSubaccountCode String?
   deletedAt              DateTime?
-  createdAt              DateTime         @default(now()) @onCreate(now())
+  createdAt              DateTime           @default(now()) @onCreate(now())
   updatedAt              temporal.UpdatedAt
 
+  members                User[]             @relation("OrganizationMembers")
   events                 Event[]
+  invites                Invite[]
+}
+
+model Invite {
+  id             Int          @id @default(autoincrement())
+  type           InviteType
+  email          String
+  role           Role
+  organizationId Int?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  status         InviteStatus @default(PENDING)
+  createdById    Int
+  createdBy      User         @relation("InviteCreator", fields: [createdById], references: [id])
+  acceptedById   Int?
+  acceptedBy     User?        @relation("InviteAcceptedBy", fields: [acceptedById], references: [id])
+  usedAt         DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
 }
 
 model Event {
-  id            Int         @id @default(autoincrement())
-  organizerId   Int
-  organizer     Organizer   @relation(fields: [organizerId], references: [id])
+  id            Int          @id @default(autoincrement())
+  organizationId Int
+  organization  Organization @relation(fields: [organizationId], references: [id])
   name          String
   description   String?
   venue         String?
   state         String
-  country       String      @default("NG")
+  country       String       @default("NG")
   startTime     DateTime
   endTime       DateTime
   salesCutoffAt DateTime
-  isHighDemand  Boolean     @default(false)
+  isHighDemand  Boolean      @default(false)
+  isPublished   Boolean      @default(false)
+  coverImageUrl String?
   deletedAt     DateTime?
-  createdAt     DateTime    @default(now()) @onCreate(now())
+  createdAt     DateTime     @default(now()) @onCreate(now())
   updatedAt     temporal.UpdatedAt
 
   ticketTypes   TicketType[]
   eventStaff    EventStaff[]
   orders        Order[]
   payouts       Payout[]
+  media         EventMedia[]
 }
 
 model TicketType {
@@ -134,9 +180,11 @@ model TicketType {
   description    String?
   price          Int
   currency       String   @default("NGN")
-  quantity       Int
-  available      Int
-  ticketsPerUnit Int      @default(1)
+  totalQuantity  Int
+  soldCount      Int      @default(0)
+  heldCount      Int      @default(0)
+  ticketsPerUnit Int      @default(1) // 1 stock unit can issue multiple tickets (e.g. table package)
+  purchaseLimit  Int?
   deletedAt      DateTime?
   createdAt      DateTime @default(now()) @onCreate(now())
   updatedAt      temporal.UpdatedAt
@@ -160,7 +208,9 @@ model Order {
   totalAmount       Int
   currency          String      @default("NGN")
   paymentReference  String      @unique
+  paystackAccessCode String?
   emailOtpVerified  Boolean     @default(false)
+  paidAt            DateTime?
   createdAt         DateTime    @default(now()) @onCreate(now())
   updatedAt         temporal.UpdatedAt
 
@@ -188,6 +238,7 @@ model Ticket {
   order        Order        @relation(fields: [orderId], references: [id])
   ticketTypeId Int
   ticketType   TicketType   @relation(fields: [ticketTypeId], references: [id])
+  ticketCode   String       @unique
   status       TicketStatus @default(VALID)
   qrCodeData   String?
   createdAt    DateTime     @default(now()) @onCreate(now())
@@ -242,6 +293,54 @@ model Payout {
   transferReference String?
   createdAt         DateTime     @default(now()) @onCreate(now())
   updatedAt         temporal.UpdatedAt
+}
+
+model EventMedia {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id])
+  url       String
+  publicId  String
+  kind      String   @default("image") // cover | gallery
+  createdAt DateTime @default(now()) @onCreate(now())
+}
+
+model CheckoutOtp {
+  id         Int      @id @default(autoincrement())
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  attempts   Int      @default(0)
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+
+  @@index([email])
+}
+
+model IdempotencyKey {
+  id             Int      @id @default(autoincrement())
+  key            String
+  scope          String   // e.g. checkout:reserve, checkout:pay
+  requestHash    String
+  status         String   @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
+  responseStatus Int?
+  responseBody   String?
+  resourceId     String?
+  createdAt      DateTime @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@unique([key, scope])
+}
+
+model WebhookEvent {
+  id          Int      @id @default(autoincrement())
+  provider    String   // paystack
+  eventId     String   @unique // provider event id
+  reference   String?
+  payload     String
+  processedAt DateTime?
+  createdAt   DateTime @default(now()) @onCreate(now())
 }
 
 model AuditLog {

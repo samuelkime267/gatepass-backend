@@ -7,14 +7,13 @@ import { verifyEmailSchema } from "@/schemas/auth.schema";
 export async function verifyEmail(req: Request, res: Response) {
   const parsed = parseBody(verifyEmailSchema, req.body);
   if (!parsed.success) {
-    return res.status(400).json({ status: "error", message: parsed.message, data: null });
+    return res.status(422).json({ success: false, error: { message: parsed.message } });
   }
 
   const result = await authService.verifyEmail(parsed.data);
   setAuthCookies(res, { accessToken: result.accessToken, refreshToken: result.refreshToken });
   return res.status(200).json({
-    status: "success",
-    message: result.message,
-    data: { user: result.user, accessToken: result.accessToken },
+    success: true,
+    data: { user: result.user, accessToken: result.accessToken, message: result.message },
   });
 }

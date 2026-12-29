@@ -10,7 +10,7 @@ export async function googleCallback(req: Request, res: Response) {
   if (!googleUser?.email || !googleUser?.googleId) {
     return res
       .status(401)
-      .json({ status: "error", message: "Google authentication failed", data: null });
+      .json({ success: false, error: { message: "Google authentication failed" } });
   }
 
   const result = await authService.handleGoogleUser({

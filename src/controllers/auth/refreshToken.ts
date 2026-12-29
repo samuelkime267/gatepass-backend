@@ -8,14 +8,12 @@ export async function refreshToken(req: Request, res: Response) {
   if (!refreshTokenValue) {
     return res
       .status(400)
-      .json({ status: "error", message: "Refresh token cookie is required", data: null });
+      .json({ success: false, error: { message: "Refresh token cookie is required" } });
   }
 
   const result = await authService.refresh({ refreshToken: refreshTokenValue });
   setAuthCookies(res, { accessToken: result.accessToken, refreshToken: result.refreshToken });
-  return res.status(200).json({
-    status: "success",
-    message: "Token refreshed",
-    data: { user: result.user, accessToken: result.accessToken },
-  });
+  return res
+    .status(200)
+    .json({ success: true, data: { user: result.user, accessToken: result.accessToken } });
 }

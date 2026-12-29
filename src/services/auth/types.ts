@@ -1,4 +1,4 @@
-export type Role = "USER" | "ORGANIZER" | "ADMIN" | "STAFF";
+export type Role = "USER" | "ADMIN" | "ORG_OWNER" | "ORG_MANAGER" | "GATE_STAFF";
 
 export type DbUser = {
   id: number;

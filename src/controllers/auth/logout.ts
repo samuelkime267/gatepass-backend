@@ -9,7 +9,5 @@ export async function logout(req: Request, res: Response) {
     await authService.logout({ userId: authReq.user.id });
   }
   clearAuthCookies(res);
-  return res
-    .status(200)
-    .json({ status: "success", message: "Logged out successfully", data: null });
+  return res.status(200).json({ success: true, data: null });
 }

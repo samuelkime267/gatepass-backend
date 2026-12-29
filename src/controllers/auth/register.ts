@@ -6,11 +6,11 @@ import { registerSchema } from "@/schemas/auth.schema";
 export async function register(req: Request, res: Response) {
   const parsed = parseBody(registerSchema, req.body);
   if (!parsed.success) {
-    return res.status(400).json({ status: "error", message: parsed.message, data: null });
+    return res.status(422).json({ success: false, error: { message: parsed.message } });
   }
 
   const result = await authService.register(parsed.data);
   return res
     .status(201)
-    .json({ status: "success", message: result.message, data: { user: result.user } });
+    .json({ success: true, data: { user: result.user, message: result.message } });
 }
