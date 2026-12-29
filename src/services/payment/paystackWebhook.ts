@@ -31,7 +31,7 @@ type Db = {
   };
 };
 const db = prisma as unknown as Db;
-const rawDb = prisma as unknown as { $transaction: <T>(fn: (tx: any) => Promise<T>) => Promise<T> };
+const rawDb = prisma as unknown as { transaction: <T>(fn: (tx: any) => Promise<T>) => Promise<T> };
 
 type PaystackEvent = {
   event?: string;
@@ -97,9 +97,9 @@ export async function handlePaystackWebhook(rawBody: Buffer, signature: string |
 
 async function handleChargeSuccess(reference: string | null, amount?: number, currency?: string) {
   if (!reference) return;
-  const order = await (db.orm.public.Order.where({ paymentReference: reference }) as any).first({
-    include: { items: true },
-  });
+  const order = await (db.orm.public.Order.where({ paymentReference: reference }) as any)
+    .include({ items: true })
+    .first();
   if (!order) {
     logger.warn({ reference }, "Paystack webhook for unknown order");
     return;
@@ -132,10 +132,10 @@ async function handleChargeSuccess(reference: string | null, amount?: number, cu
     order.status === "PENDING" && new Date(order.expiresAt).getTime() >= now.getTime();
 
   if (holdActive) {
-    await rawDb.$transaction(async (tx: any) => {
-      const fresh = await (tx.orm.public.Order.where({ id: order.id }) as any).first({
-        include: { items: true },
-      });
+    await rawDb.transaction(async (tx: any) => {
+      const fresh = await (tx.orm.public.Order.where({ id: order.id }) as any)
+        .include({ items: true })
+        .first();
       if (!fresh || fresh.status === "PAID") return;
       if (fresh.status !== "PENDING") return;
 
@@ -168,7 +168,7 @@ async function handleChargeSuccess(reference: string | null, amount?: number, cu
   }
 
   // Hold expired / order not pending-active: try to atomically claim remaining stock.
-  const claimed = await rawDb.$transaction(async (tx: any) => {
+  const claimed = await rawDb.transaction(async (tx: any) => {
     const fresh = await (tx.orm.public.Order.where({ id: order.id }) as any).first({
       include: { items: true },
     });

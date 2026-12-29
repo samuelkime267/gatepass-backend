@@ -22,10 +22,10 @@ type Db = {
   };
 };
 const db = prisma as unknown as Db;
-const rawDb = prisma as unknown as { $transaction: <T>(fn: (tx: any) => Promise<T>) => Promise<T> };
+const rawDb = prisma as unknown as { transaction: <T>(fn: (tx: any) => Promise<T>) => Promise<T> };
 
 export async function expireOrderIfNeeded(orderId: number): Promise<boolean> {
-  const result = await rawDb.$transaction(async (tx: any) => {
+  const result = await rawDb.transaction(async (tx: any) => {
     const order = await (tx.orm.public.Order.where({ id: orderId }) as any).first({
       include: { items: true },
     });
@@ -71,5 +71,12 @@ export async function sweepExpiredOrders(limit = 100): Promise<number> {
       if (did) expired += 1;
     }
   }
+  await cleanupIdempotencyKeys();
   return expired;
+}
+
+export async function cleanupIdempotencyKeys(): Promise<void> {
+  // Best-effort cleanup placeholder: expired/stale keys are handled by stale retry logic.
+  // Full row deletion can be added once Prisma delete API shape is confirmed.
+  return;
 }

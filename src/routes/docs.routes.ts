@@ -148,7 +148,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/register": {
+    "/api/v1/auth/register": {
       post: {
         summary: "Register",
         requestBody: {
@@ -167,7 +167,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/login": {
+    "/api/v1/auth/login": {
       post: {
         summary: "Login",
         requestBody: {
@@ -190,7 +190,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/refresh": {
+    "/api/v1/auth/refresh": {
       post: {
         summary: "Refresh tokens",
         description: "Uses refresh token from httpOnly cookie and sets rotated tokens in cookies.",
@@ -201,7 +201,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/verify-email": {
+    "/api/v1/auth/verify-email": {
       post: {
         summary: "Verify email OTP",
         requestBody: {
@@ -216,7 +216,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/resend-otp": {
+    "/api/v1/auth/resend-otp": {
       post: {
         summary: "Resend verification OTP",
         requestBody: {
@@ -231,7 +231,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/forgot-password": {
+    "/api/v1/auth/forgot-password": {
       post: {
         summary: "Request password reset",
         requestBody: {
@@ -249,7 +249,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/reset-password": {
+    "/api/v1/auth/reset-password": {
       post: {
         summary: "Reset password",
         requestBody: {
@@ -264,19 +264,19 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/google": {
+    "/api/v1/auth/google": {
       get: {
         summary: "Start Google OAuth",
         responses: { "302": { description: "Redirect to Google" } },
       },
     },
-    "/auth/google/callback": {
+    "/api/v1/auth/google/callback": {
       get: {
         summary: "Google OAuth callback",
         responses: { "302": { description: "Redirect to frontend with tokens" } },
       },
     },
-    "/auth/logout": {
+    "/api/v1/auth/logout": {
       post: {
         summary: "Logout",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
@@ -286,7 +286,7 @@ const openApiSpec = {
         },
       },
     },
-    "/auth/me": {
+    "/api/v1/auth/me": {
       get: {
         summary: "Get current user",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
@@ -296,6 +296,114 @@ const openApiSpec = {
             properties: { user: userSchema },
           }),
           "401": errorResponse("Unauthorized"),
+        },
+      },
+    },
+    "/api/v1/events": {
+      get: {
+        summary: "List public events",
+        responses: { "200": jsonResponse("OK", { type: "object" }) },
+      },
+    },
+    "/api/v1/events/{eventId}": {
+      get: {
+        summary: "Get public event",
+        parameters: [{ name: "eventId", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": jsonResponse("OK", { type: "object" }),
+          "404": errorResponse("Not found"),
+        },
+      },
+    },
+    "/api/v1/organizations/register": {
+      post: {
+        summary: "Register organization (creates pending owner)",
+        responses: {
+          "201": jsonResponse("Created", { type: "object" }),
+          "422": errorResponse("Validation error"),
+        },
+      },
+    },
+    "/api/v1/organizations/events": {
+      post: {
+        summary: "Create event (org owner/manager, approved org)",
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        responses: {
+          "201": jsonResponse("Created", { type: "object" }),
+          "403": errorResponse("Forbidden / org not approved"),
+        },
+      },
+      get: {
+        summary: "List org events",
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        responses: { "200": jsonResponse("OK", { type: "object" }) },
+      },
+    },
+    "/api/v1/checkout/otp/request": {
+      post: {
+        summary: "Request checkout OTP",
+        responses: {
+          "200": jsonResponse("OTP sent", { type: "object" }),
+          "429": errorResponse("Rate limited"),
+        },
+      },
+    },
+    "/api/v1/checkout/otp/verify": {
+      post: {
+        summary: "Verify checkout OTP",
+        responses: {
+          "200": jsonResponse("Verified", { type: "object" }),
+          "400": errorResponse("Invalid/expired"),
+        },
+      },
+    },
+    "/api/v1/checkout/reserve": {
+      post: {
+        summary: "Reserve tickets (Idempotency-Key required)",
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string" } },
+        ],
+        responses: {
+          "201": jsonResponse("Reserved", { type: "object" }),
+          "409": errorResponse("Conflict"),
+        },
+      },
+    },
+    "/api/v1/checkout/payment/initialize": {
+      post: {
+        summary: "Initialize Paystack payment (Idempotency-Key required)",
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string" } },
+        ],
+        responses: { "200": jsonResponse("Initialized", { type: "object" }) },
+      },
+    },
+    "/api/v1/checkout/orders/{reference}": {
+      get: {
+        summary: "Get order status by reference + email",
+        parameters: [
+          { name: "reference", in: "path", required: true, schema: { type: "string" } },
+          { name: "email", in: "query", required: true, schema: { type: "string" } },
+        ],
+        responses: {
+          "200": jsonResponse("OK", { type: "object" }),
+          "403": errorResponse("Forbidden"),
+        },
+      },
+    },
+    "/api/webhooks/paystack": {
+      post: {
+        summary: "Paystack webhook (unversioned, signature verified)",
+        responses: { "200": jsonResponse("Processed", { type: "object" }) },
+      },
+    },
+    "/api/v1/admin/audit-logs": {
+      get: {
+        summary: "List audit logs (admin)",
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        responses: {
+          "200": jsonResponse("OK", { type: "object" }),
+          "403": errorResponse("Forbidden"),
         },
       },
     },

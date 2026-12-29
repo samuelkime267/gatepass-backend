@@ -32,9 +32,9 @@ function makeTicketCode() {
 }
 
 export async function issueTicketsForOrder(orderId: number): Promise<any[]> {
-  const order = await (db.orm.public.Order.where({ id: orderId }) as any).first({
-    include: { items: true },
-  });
+  const order = await (db.orm.public.Order.where({ id: orderId }) as any)
+    .include({ items: true })
+    .first();
   if (!order) throw Object.assign(new Error("Order not found"), { statusCode: 404 });
   if (order.status !== "PAID")
     throw Object.assign(new Error("Order is not paid"), { statusCode: 400 });

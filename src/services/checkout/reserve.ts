@@ -15,6 +15,8 @@ type Idem = {
   responseStatus: number | null;
   responseBody: string | null;
   resourceId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 };
 type IdemModel = {
   create: (data: Record<string, unknown>) => Promise<Idem>;
@@ -49,7 +51,7 @@ type Db2 = {
   };
 };
 const d = prisma as unknown as Db2;
-const rawDb = prisma as unknown as { $transaction: <T>(fn: (tx: any) => Promise<T>) => Promise<T> };
+const rawDb = prisma as unknown as { transaction: <T>(fn: (tx: any) => Promise<T>) => Promise<T> };
 
 function hashRequest(input: unknown) {
   return crypto.createHash("sha256").update(JSON.stringify(input)).digest("hex");
@@ -76,7 +78,8 @@ export async function reserveCheckout(input: ReserveCheckoutInput, idempotencyKe
   const scope = "checkout:reserve";
   const requestHash = hashRequest(input);
 
-  const existing = await d.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).first();
+  const staleBefore = new Date(Date.now() - 2 * 60 * 1000);
+  let existing = await d.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).first();
   if (existing) {
     if (existing.requestHash !== requestHash) {
       throw err("Idempotency-Key has already been used with a different request payload", 409);
@@ -84,32 +87,48 @@ export async function reserveCheckout(input: ReserveCheckoutInput, idempotencyKe
     if (existing.status === "COMPLETED" && existing.responseBody) {
       return JSON.parse(existing.responseBody) as { order: unknown };
     }
-    if (existing.status === "FAILED" && !existing.resourceId) {
-      // allow retry after a failed attempt that created no resource
+    const isStale =
+      existing.status === "IN_PROGRESS" &&
+      !existing.resourceId &&
+      new Date(existing.updatedAt).getTime() < staleBefore.getTime();
+    if ((existing.status === "FAILED" && !existing.resourceId) || isStale) {
       await d.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).update({
         status: "IN_PROGRESS",
         requestHash,
         updatedAt: new Date(),
       });
     } else {
-      // in progress - try to return resource if present
       if (existing.resourceId) {
-        const order = await (
-          d.orm.public.Order.where({ id: Number(existing.resourceId) }) as any
-        ).first({ include: { items: true } });
+        const order = await (d.orm.public.Order.where({ id: Number(existing.resourceId) }) as any)
+          .include({ items: true })
+          .first();
         if (order) return { order, idempotent: true };
       }
       throw err("Reservation is already being processed. Retry shortly.", 409);
     }
   } else {
-    await d.orm.public.IdempotencyKey.create({
-      key: idempotencyKey,
-      scope,
-      requestHash,
-      status: "IN_PROGRESS",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    try {
+      await d.orm.public.IdempotencyKey.create({
+        key: idempotencyKey,
+        scope,
+        requestHash,
+        status: "IN_PROGRESS",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    } catch {
+      existing = await d.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).first();
+      if (existing?.status === "COMPLETED" && existing.responseBody) {
+        return JSON.parse(existing.responseBody) as { order: unknown };
+      }
+      if (existing?.resourceId) {
+        const order = await (d.orm.public.Order.where({ id: Number(existing.resourceId) }) as any)
+          .include({ items: true })
+          .first();
+        if (order) return { order, idempotent: true };
+      }
+      throw err("Reservation is already being processed. Retry shortly.", 409);
+    }
   }
 
   try {
@@ -121,7 +140,7 @@ export async function reserveCheckout(input: ReserveCheckoutInput, idempotencyKe
     if (new Date(event.salesCutoffAt).getTime() < Date.now())
       throw err("Ticket sales are closed", 400);
 
-    const result = await rawDb.$transaction(async (tx: any) => {
+    const result = await rawDb.transaction(async (tx: any) => {
       // tx uses same Prisma client model API in this setup
       const txTier = tx.orm.public.TicketType;
       const txOrder = tx.orm.public.Order;

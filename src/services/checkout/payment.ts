@@ -36,13 +36,18 @@ export async function initializeOrderPayment(
   const scope = "checkout:pay";
   const requestHash = hashRequest(input);
 
-  const existing = await db.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).first();
+  const staleBefore = new Date(Date.now() - 2 * 60 * 1000);
+  let existing = await db.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).first();
   if (existing) {
     if (existing.requestHash !== requestHash)
       throw err("Idempotency-Key has already been used with a different request payload", 409);
     if (existing.status === "COMPLETED" && existing.responseBody)
       return JSON.parse(existing.responseBody);
-    if (existing.status === "FAILED" && !existing.resourceId) {
+    const isStale =
+      existing.status === "IN_PROGRESS" &&
+      !existing.resourceId &&
+      new Date(existing.updatedAt).getTime() < staleBefore.getTime();
+    if ((existing.status === "FAILED" && !existing.resourceId) || isStale) {
       await db.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).update({
         status: "IN_PROGRESS",
         requestHash,
@@ -66,20 +71,39 @@ export async function initializeOrderPayment(
       throw err("Payment initialization is already being processed. Retry shortly.", 409);
     }
   } else {
-    await db.orm.public.IdempotencyKey.create({
-      key: idempotencyKey,
-      scope,
-      requestHash,
-      status: "IN_PROGRESS",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    try {
+      await db.orm.public.IdempotencyKey.create({
+        key: idempotencyKey,
+        scope,
+        requestHash,
+        status: "IN_PROGRESS",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    } catch {
+      existing = await db.orm.public.IdempotencyKey.where({ key: idempotencyKey, scope }).first();
+      if (existing?.status === "COMPLETED" && existing.responseBody)
+        return JSON.parse(existing.responseBody);
+      if (existing?.resourceId) {
+        const order = await db.orm.public.Order.where({ id: Number(existing.resourceId) }).first();
+        if (order?.paystackAccessCode) {
+          return {
+            orderId: order.id,
+            reference: order.paymentReference,
+            accessCode: order.paystackAccessCode,
+            authorizationUrl: null,
+            reused: true,
+          };
+        }
+      }
+      throw err("Payment initialization is already being processed. Retry shortly.", 409);
+    }
   }
 
   try {
-    const order = await (db.orm.public.Order.where({ id: input.orderId }) as any).first({
-      include: { items: true },
-    });
+    const order = await (db.orm.public.Order.where({ id: input.orderId }) as any)
+      .include({ items: true })
+      .first();
     if (!order) throw err("Order not found", 404);
     if (order.status !== "PENDING") {
       // If already paid, return success-ish payload

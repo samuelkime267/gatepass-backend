@@ -52,10 +52,10 @@ export async function requestCheckoutOtp(email: string) {
 
 export async function verifyCheckoutOtp(email: string, otp: string) {
   const normalized = email.trim().toLowerCase();
-  const rows = await (db.orm.public.CheckoutOtp.where({ email: normalized }) as any).all({
-    orderBy: { createdAt: "desc" },
-    take: 1,
-  });
+  const rows = await (db.orm.public.CheckoutOtp.where({ email: normalized }) as any)
+    .orderBy({ createdAt: "desc" })
+    .limit(1)
+    .all();
   const record = rows?.[0];
   if (!record) throw err("OTP not found. Request a new code.", 400);
   if (record.verifiedAt) return { verified: true };
@@ -80,10 +80,10 @@ export async function verifyCheckoutOtp(email: string, otp: string) {
 
 export async function assertCheckoutEmailVerified(email: string) {
   const normalized = email.trim().toLowerCase();
-  const rows = await (db.orm.public.CheckoutOtp.where({ email: normalized }) as any).all({
-    orderBy: { createdAt: "desc" },
-    take: 5,
-  });
+  const rows = await (db.orm.public.CheckoutOtp.where({ email: normalized }) as any)
+    .orderBy({ createdAt: "desc" })
+    .limit(5)
+    .all();
   const ok = (rows as any[]).find(
     (r) => r.verifiedAt && new Date(r.verifiedAt).getTime() > Date.now() - 30 * 60 * 1000,
   );

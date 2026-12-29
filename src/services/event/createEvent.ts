@@ -61,9 +61,9 @@ export async function createEvent(
 }
 
 export async function getEventByIdForOrg(eventId: number, organizationId: number) {
-  const event = await (db.orm.public.Event.where({ id: eventId }) as any).first({
-    include: { ticketTypes: true, media: true },
-  });
+  const event = await (db.orm.public.Event.where({ id: eventId }) as any)
+    .include({ ticketTypes: true, media: true })
+    .first();
   if (!event || event.organizationId !== organizationId || event.deletedAt) {
     throw err("Event not found", 404);
   }
